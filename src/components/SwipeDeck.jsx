@@ -36,7 +36,7 @@ const SwipeDeck = ({ cats, currentIndex, onSwipe }) => {
     <div className="flex flex-col items-center gap-6 w-full">
       {/* ── Progress indicator ────────────────────────── */}
       <div className="w-full max-w-sm px-4">
-        <div className="flex justify-between text-slate-500 text-sm mb-2 font-medium">
+        <div className="flex justify-between text-slate-700 text-sm mb-2 font-bold uppercase tracking-wide drop-shadow-sm">
           <span>{Math.min(swiped + 1, total)} of {total}</span>
           <span>{swiped} swiped</span>
         </div>
@@ -56,6 +56,10 @@ const SwipeDeck = ({ cats, currentIndex, onSwipe }) => {
           const depth = currentIndex - index;
           const scale = 1 - depth * 0.05;
           const translateY = depth * 12;
+          
+          // Generate a consistent pseudo-random rotation per card based on its ID so it doesn't flicker on re-renders
+          const seed = cat.id ? cat.id.charCodeAt(0) : index;
+          const rotation = isTop ? 0 : (seed % 7) - 3; // -3 to +3 degrees
 
           return (
             <TinderCard
@@ -76,7 +80,7 @@ const SwipeDeck = ({ cats, currentIndex, onSwipe }) => {
                 style={{
                   width: '100%',
                   height: '100%',
-                  transform: `scale(${scale}) translateY(${translateY}px)`,
+                  transform: `scale(${scale}) translateY(${translateY}px) rotate(${rotation}deg)`,
                   transition: 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
                   transformOrigin: 'bottom center',
                   zIndex: isTop ? 10 : 1,

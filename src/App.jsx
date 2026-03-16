@@ -4,14 +4,12 @@ import ResultScreen from './components/ResultScreen';
 
 // ── Config ──────────────────────────────────────────────
 const CAT_COUNT = 15;
-// Fetch extra to account for any GIFs we filter out afterwards
 const API_URL = `https://cataas.com/api/cats?limit=${CAT_COUNT}`;
 
 // Builds a direct image URL from a cat ID
 const catImageUrl = (id) => `https://cataas.com/cat/${id}`;
 
 const App = () => {
-  // ── State ─────────────────────────────────────────────
   const [cats, setCats] = useState([]);         // Full ordered list
   const [likedCats, setLikedCats] = useState([]); // Cats swiped right
   const [currentIndex, setCurrentIndex] = useState(-1); // Index of top card
@@ -19,7 +17,7 @@ const App = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // ── Fetch cats on mount ───────────────────────────────
+  // ── Fetch cats on mount
   useEffect(() => {
     const fetchCats = async () => {
       try {
@@ -37,14 +35,12 @@ const App = () => {
           .slice(0, CAT_COUNT)
           .map((c) => ({ id: c.id, url: catImageUrl(c.id) }));
 
-        // 🚀 Preload images for instantaneous loading when swiping
         catList.forEach((cat) => {
           const img = new Image();
           img.src = cat.url;
         });
 
         setCats(catList);
-        // Top card = last index (so cards are rendered bottom-up)
         setCurrentIndex(catList.length - 1);
       } catch (err) {
         setError(err.message || 'Failed to load cats. Please try again.');
@@ -56,7 +52,7 @@ const App = () => {
     fetchCats();
   }, []);
 
-  // ── Handle a swipe ──────────────────────────────────
+  //Handle a swipe 
   const handleSwipe = useCallback(
     (direction, cat) => {
       // Add to liked list if swiped right
@@ -76,7 +72,7 @@ const App = () => {
     []
   );
 
-  // ── Restart the game ────────────────────────────────
+  // Restart logic
   const handleRestart = useCallback(() => {
     setIsFinished(false);
     setLikedCats([]);
@@ -90,9 +86,9 @@ const App = () => {
   // ── Render: Loading ─────────────────────────────────
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-50 text-slate-800">
-        <div className="text-4xl animate-bounce">🐾</div>
-        <p className="text-lg font-medium text-slate-600">Finding cute cats…</p>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-slate-800">
+        <div className="text-5xl animate-bounce drop-shadow-md">🐾</div>
+        <p className="text-xl font-bold text-slate-700/80 tracking-wide drop-shadow-sm">Finding cute cats…</p>
       </div>
     );
   }
@@ -100,15 +96,17 @@ const App = () => {
   // ── Render: Error ────────────────────────────────────
   if (error) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-50 text-slate-800 px-6 p-4">
-        <div className="text-4xl mb-2">😿</div>
-        <p className="text-center text-lg">{error}</p>
-        <button
-          onClick={() => window.location.reload()}
-          className="w-fit whitespace-nowrap px-6 py-2 bg-slate-800 hover:bg-slate-700 transition-colors text-white rounded-full font-medium shadow-sm cursor-pointer mt-2"
-        >
-          Try Again
-        </button>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 text-slate-800 px-6 p-4">
+        <div className="bg-white/40 backdrop-blur-md border border-white/50 p-8 rounded-3xl shadow-xl flex flex-col items-center max-w-sm text-center">
+          <div className="text-5xl mb-3 drop-shadow-md">😿</div>
+          <p className="text-lg font-medium text-slate-700 mb-6">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="w-max whitespace-nowrap px-8 py-3 bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-800 hover:to-slate-900 transition-all text-white rounded-full font-bold shadow-lg hover:shadow-xl hover:-translate-y-0.5 inline-flex items-center justify-center"
+          >
+            Try Again
+          </button>
+        </div>
       </div>
     );
   }
@@ -120,16 +118,16 @@ const App = () => {
 
   // ── Render: Main Swipe UI ────────────────────────────
   return (
-    <div className="min-h-screen flex flex-col items-center justify-start px-4 pt-10 pb-6 bg-slate-50 text-slate-900">
-      {/* ── App header ─────────────────────────────────── */}
+    <div className="min-h-screen flex flex-col items-center justify-start px-4 pt-10 pb-6 text-slate-900">
+      {/* App header */}
       <header className="text-center mb-8">
-        <h1 className="text-3xl font-extrabold text-slate-800 tracking-tight flex items-center justify-center gap-2">
+        <h1 className="text-4xl font-extrabold text-slate-800 tracking-tight flex items-center justify-center gap-3 drop-shadow-sm">
           <span>🐾</span> Paws &amp; Preferences
         </h1>
-        <p className="text-slate-500 text-sm mt-2 font-medium">Swipe right to like, left to skip</p>
+        <p className="text-slate-600/90 text-sm mt-3 font-semibold uppercase tracking-widest drop-shadow-sm">Swipe right to like, left to skip</p>
       </header>
 
-      {/* ── Swipe Deck ─────────────────────────────────── */}
+      {/* Swipe Deck */}
       <main className="flex-1 flex flex-col items-center justify-start w-full max-w-lg mx-auto">
         {currentIndex >= 0 ? (
           <SwipeDeck
@@ -138,7 +136,7 @@ const App = () => {
             onSwipe={handleSwipe}
           />
         ) : (
-          <div className="text-slate-500 text-lg mt-32 font-medium">Tallying results…</div>
+          <div className="text-slate-600/80 text-xl font-bold mt-32 drop-shadow-sm animate-pulse">Tallying results…</div>
         )}
       </main>
     </div>
